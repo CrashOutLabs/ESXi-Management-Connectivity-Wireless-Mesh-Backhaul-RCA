@@ -95,20 +95,20 @@ Test-NetConnection $ESXi -Port 443 -InformationLevel Detailed
 Verify that the client is on the intended LAN or has a legitimate routed path. If the source address or next hop is unexpected, correct that first. 
 
 ## B. Inspect transport and application behavior
-`code` ping $ESXi -n 100
+`powershell` ping $ESXi -n 100
 Test-NetConnection $ESXi -Port 443
 curl.exe -v --connect-timeout 10 --max-time 30 "https://$ESXi/ui/"
 
 For an unauthenticated diagnostic comparison only, if certificate trust blocks the test: 
 
-`code` curl.exe -k --noproxy "*" --connect-timeout 10 --max-time 30 -o NUL -w "HTTP: %{http_code}\nBytes: %{size_download}\nTotal time: %{time_total}s\n" "https://$ESXi/ui/"
+`powershell` curl.exe -k --noproxy "*" --connect-timeout 10 --max-time 30 -o NUL -w "HTTP: %{http_code}\nBytes: %{size_download}\nTotal time: %{time_total}s\n" "https://$ESXi/ui/"
 $LASTEXITCODE
 
 Never submit credentials when using the insecure option. Certifcate verification must remain enabled for routine administrative sessions. 
 
 ## C. Verify the ESXi management plane
 Using the direct console and, if necessary, temporarily enable the local ESXi shell:
-`code` vmware -vl
+`Bash` vmware -vl
 esxcli network ip interface ipv4 get
 esxcli network nic list
 esxcli network ip connection list | grep ':443'
@@ -120,8 +120,8 @@ esxcli network nic stats get -n vmnic0
 
 If the hostsummary call hangs, record the time and interrupt it with Ctrl+C. Review available hostd, rhttpproxy and vmkernel logs; investigate storage or service faults before restarting agents.
 
-for a local application isolation test:
-`code` printf 'GET /ui/ HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' | openssl s_client -connect 127.0.0.1:443 -quiet -ign_eof > /tmp/esxi-http.log 2>/tmp/esxi-tls.log
+For a local application isolation test:
+`Bash` printf 'GET /ui/ HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' | openssl s_client -connect 127.0.0.1:443 -quiet -ign_eof > /tmp/esxi-http.log 2>/tmp/esxi-tls.log
 grep '^HTTP/' /tmp/esxi-http.log
 wc -c /tmp/esxi-http.log
 
@@ -136,7 +136,7 @@ If OpenSSL does not terminate after 30 seconds, use Ctrl+C. A 200 response is mo
 
 ## E. Optional packet-level evidence if problem recurs
 On the authorized ESXI console, substitute the workstation's current IPv4 address in the capture filter: 
-`code` tcpdump-uw -i vmk0 -nn -c 100 'host 192.168.xxx.xx and tcp port 443'
+`Bash` tcpdump-uw -i vmk0 -nn -c 100 'host 192.168.xxx.xx and tcp port 443'
 
 The address above is illustrative; replace it before running the command. Repeat the HTTPS request from the test workstation, then stop the packet capture with Ctrl+C if it has already completed.
 
