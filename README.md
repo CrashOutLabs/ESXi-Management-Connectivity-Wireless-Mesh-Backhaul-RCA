@@ -87,10 +87,10 @@ Prerequisites: Authorized access to the ESXi host and its management LAN. Record
 
 ## A. Establish the correct client network
 Windows Powershell: 
-`code` $ESXi = Read-Host 'Enter your ESXi management IPv4 address'
+`powershell` $ESXi = Read-Host 'Enter your ESXi management IPv4 address'
 Get-NetIPConfiguration
 netsh wlan show interfaces
-Test-NetConnection $ESXi -Port 443 -InformationLevel Detailed `code`
+Test-NetConnection $ESXi -Port 443 -InformationLevel Detailed 
 
 Verify that the client is on the intended LAN or has a legitimate routed path. If the source address or next hop is unexpected, correct that first. 
 
