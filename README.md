@@ -26,6 +26,10 @@ Bypassing the RP-AX58 restored access to the ESXi Host Client. A subsequent 100-
 
 ## 3 Network Topology
 
+### Before mitigation
+<img width="2896" height="152" alt="image" src="https://github.com/user-attachments/assets/bc9f9dd3-dc39-4c0a-885d-1faf208b514f" />
+
+
 flowchart LR
     W[Windows workstation] -->|Wi-Fi| R[RT-AX82U main router]
     R <-->|Wireless AiMesh backhaul| M[RP-AX58 mesh node]
@@ -34,6 +38,8 @@ flowchart LR
 The server's 1 Gbps neogotiated rate described only its Ethernet connection to the RP-AX58. It did not measure the wireless link between the mesh node and main router. 
 
 ### After mitigation
+<img width="1918" height="352" alt="image" src="https://github.com/user-attachments/assets/bde0536f-e678-4594-aae4-e05a3df4977f" />
+
 
 flowchart LR
     W[Windows workstation] --> R[RT-AX82U / primary LAN]
