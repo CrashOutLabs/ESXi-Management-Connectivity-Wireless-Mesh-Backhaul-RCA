@@ -1,13 +1,14 @@
 # ESXi-Management-Connectivity-Wireless-Mesh-Backhaul-RCA
 This case study documents an observed failure and a controlled network-path change. It does not claim that a firmware defect, a specific radio condition, or the origin of a TCP reset was proven. Internal IP addresses, hostnames, MAC addresses, and credentials are intentionally omitted or generalized for public sharing.
-## 1. Executive summary
+
+## Executive summary
 A Dell PowerEdge running VMware ESXi 7.0 GA repeatedly failed to serve its web management interface. The browser reported connection resets and timeouts. Initial diagnostics demonstrated that the TCP listener was reachable at times, the TLS handshake could be completed when certificate verification was temporarily bypassed for an unauthenticated test, and the HTTP request could be sent, but the Host Client frequently returned no response. 
 
 The server's network adapter reported a 1 Gbps full-duplex Ethernet connection. Further investigation established that the Ethernet cable terminated at the ASUS RP-AX58 AiMesh extender using wireless backhaul to an ASUS RT-AX82U router. The server was therefore only partially wired. 
 
 Bypassing the RP-AX58 restored access to the ESXi Host Client. A subsequent 100-packet ICMP test received every, reply, TCP 443 testing succeeded, and the cURL connection no longer exhibited the reported interruption. The strongest supported conclusion is that instability associated with the mesh backhaul path contributed to the management connectivity failure. The precise lower-level failure mechanism remains unverified. 
 
-## 2 Environment and scope
+## 1. Environment and scope
 
 | Component | Observed configuration |
 |---|---|
@@ -24,7 +25,7 @@ Bypassing the RP-AX58 restored access to the ESXi Host Client. A subsequent 100-
 | Client | Windows workstation, Wi-Fi during original reproduction |
 | Diagnostic tools | PowerShell, Test-NetConnection, cURL, ESXi Shell, OpenSSL |
 
-## 3 Network Topology
+## 2. Network Topology
 
 ### Before mitigation
 <img width="2896" height="152" alt="image" src="https://github.com/user-attachments/assets/bc9f9dd3-dc39-4c0a-885d-1faf208b514f" />
@@ -48,7 +49,7 @@ flowchart LR
     
 The exact final cabling and workstation medium were not independently verified; the operator reported bypassing the RP-AX58. The diagram shows the intended isolation condition, not an independently audited topology.
 
-## 4. Incident evidence
+## 3. Incident evidence
 ### Initial symptoms
 - Chromium browser: ERR_CONNECTION_RESET.
 - Subsequent browser: ERR_CONNECTION_TIMED_OUT.
@@ -81,7 +82,7 @@ An interim TCP test failed when the workstation was accidentally connected to a 
 
 The services and storage checks reduced the likelihood of a blocked or hung management daemon, They did not independently prove that every Host Client endpoint was healthy. The local OpenSSL result was inconclusive because the HTTP status was not retained. 
 
-## 5. Reproduction and isolation procedure
+## 4. Reproduction and isolation procedure
 
 Prerequisites: Authorized access to the ESXi host and its management LAN. Record the current topology. If moving the server uplink, coordinate a maintenance window as guest and management network traffic on that uplink may be briefly interrupted. Do not open TCP 443 to the Internet or disable the firewall.
 
@@ -142,7 +143,7 @@ The address above is illustrative; replace it before running the command. Repeat
 
 Inspect TCP retransmission, SYN/SYN-ACK/ ACK, FIN && RST flags. A reset's apparent IP source alone is not proof of its original generating device. No packet capture was reported as necessary to restore connectivity in this incident. However, Wi-Fi Channel Analyzer was running on Windows workstation in the background due to area congestion. 
 
-## 6. Mitigation and post-change validation
+## 5. Mitigation and post-change validation
 Executed corrective action: Remove the RP-AX58 wireless backhaul path from the server's network connection. 
 
 | Validation item | Before bypass | After bypass |
@@ -156,7 +157,7 @@ Executed corrective action: Remove the RP-AX58 wireless backhaul path from the s
 
 **Outcome: Service accessibility restored in the tested configuration. 
 
-## 7. Findings and cause classification
+## 6. Findings and cause classification
 - Confirmed: The server path included an Ethernet segment and an RP-AX58 wireless mesh backhaul.
 - Confirmed: The web interface and TCP connectivity improved after bypassing the RP-AX58.
 - Stronly supported: Instability associated with the wireless mesh path was a contributing cause of the observed availablity failure.
@@ -164,7 +165,7 @@ Executed corrective action: Remove the RP-AX58 wireless backhaul path from the s
 - Separate security issue: The ESXi cerificate chain was untrusted. Correct certificate trust and hostname valildation rather than permanently bypassing verification.
 - Residual risk: ESXi 7.0 GA is an old release. Assess a supported hypervisor version or migration path compatible with the hardware keep management access restricted.
 
-## 8. Preventative corrective actions
+## 7. Preventative corrective actions
 
 | Action | Priority | Acceptance criteria |
 |---|---|---|
@@ -189,7 +190,7 @@ The RP-AX58 has a single Gigabit Ethernet port. If it is needed for wired backha
 
 A Great connection-quality indicator does not prove continous packet delivery or uninterrupted sessions.
 
-## 9. References
+## 8. References
 - ASUS: Configure RP series range extender as an AiMesh node, including Ethernet backhaul
 - ASUS: RP-AX58 product specifications
 - ASUS: Ethernet backhaul configuration
