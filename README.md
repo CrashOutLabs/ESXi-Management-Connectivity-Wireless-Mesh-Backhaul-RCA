@@ -84,7 +84,7 @@ Windows Powershell:
 `code` $ESXi = Read-Host 'Enter your ESXi management IPv4 address'
 Get-NetIPConfiguration
 netsh wlan show interfaces
-Test-NetConnection $ESXi -Port 443 -InformationLevel Detailed
+Test-NetConnection $ESXi -Port 443 -InformationLevel Detailed `code`
 
 Verify that the client is on the intended LAN or has a legitimate routed path. If the source address or next hop is unexpected, correct that first. 
 
